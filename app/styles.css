@@ -1,0 +1,354 @@
+/* Project Pulse dashboard styles */
+
+:root {
+  color-scheme: light dark;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --text-muted: #475569; /* 7.5:1 on surface */
+  --border: #cbd5e1;
+  --accent: #1d4ed8;
+  --focus: #1d4ed8;
+
+  --header-from: #1e3a8a;
+  --header-to: #1d4ed8;
+  --header-text: #ffffff;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.14);
+
+  /* Status badge pairs (all >= 4.5:1) */
+  --on-track-bg: #dcfce7;   --on-track-fg: #14532d;
+  --at-risk-bg: #fef3c7;    --at-risk-fg: #78350f;
+  --blocked-bg: #fee2e2;    --blocked-fg: #7f1d1d;
+  --completed-bg: #dbeafe;  --completed-fg: #1e3a8a;
+  --unknown-bg: #e2e8f0;    --unknown-fg: #1e293b;
+
+  /* Priority accents */
+  --priority-high: #b91c1c;
+  --priority-medium: #b45309;
+  --priority-low: #15803d;
+  --priority-unknown: #64748b;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1220;
+    --surface: #162033;
+    --text: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --border: #334155;
+    --accent: #93c5fd;
+    --focus: #93c5fd;
+
+    --header-from: #172554;
+    --header-to: #1e40af;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-md: 0 10px 24px rgba(0, 0, 0, 0.55);
+
+    --on-track-bg: #14532d;   --on-track-fg: #dcfce7;
+    --at-risk-bg: #78350f;    --at-risk-fg: #fef3c7;
+    --blocked-bg: #7f1d1d;    --blocked-fg: #fee2e2;
+    --completed-bg: #1e3a8a;  --completed-fg: #dbeafe;
+    --unknown-bg: #334155;    --unknown-fg: #f1f5f9;
+
+    --priority-high: #f87171;
+    --priority-medium: #fbbf24;
+    --priority-low: #4ade80;
+    --priority-unknown: #94a3b8;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- Layout ---------- */
+
+.dashboard {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .dashboard {
+    padding: var(--space-6) var(--space-5);
+  }
+}
+
+/* ---------- Header ---------- */
+
+.dashboard-header {
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--header-from), var(--header-to));
+  color: var(--header-text);
+  box-shadow: var(--shadow-md);
+}
+
+.dashboard-header h1 {
+  margin: 0 0 var(--space-2);
+  font-size: clamp(1.75rem, 4vw + 0.5rem, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.dashboard-header p {
+  margin: 0;
+  max-width: 40rem;
+  font-size: 1.0625rem;
+  color: #e0e7ff; /* >= 7:1 on the header gradient */
+}
+
+/* ---------- Summary ---------- */
+
+.dashboard-summary[hidden] {
+  display: none;
+}
+
+.dashboard-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.summary-item {
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.summary-item strong {
+  display: block;
+  color: var(--text);
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+/* ---------- Grid & cards ---------- */
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--priority-unknown);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.project-card:hover,
+.project-card:focus-within {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.project-card > * {
+  margin: 0;
+}
+
+.project-name {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.project-owner {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.project-activity {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  font-size: 0.9375rem;
+}
+
+.project-summary {
+  margin-top: auto;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+/* Priority accent on the card edge (cards may carry the modifier too) */
+.project-card.priority-high { border-left-color: var(--priority-high); }
+.project-card.priority-medium { border-left-color: var(--priority-medium); }
+.project-card.priority-low { border-left-color: var(--priority-low); }
+
+/* ---------- Status badge ---------- */
+
+.status-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  background: var(--unknown-bg);
+  color: var(--unknown-fg);
+  border: 1px solid currentColor;
+}
+
+/* Non-color cue: a dot that always accompanies the visible text label */
+.status-badge::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.status-on-track { background: var(--on-track-bg); color: var(--on-track-fg); }
+.status-at-risk { background: var(--at-risk-bg); color: var(--at-risk-fg); }
+.status-blocked { background: var(--blocked-bg); color: var(--blocked-fg); }
+.status-completed { background: var(--completed-bg); color: var(--completed-fg); }
+.status-unknown { background: var(--unknown-bg); color: var(--unknown-fg); }
+
+/* ---------- Priority ---------- */
+
+.priority {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 0.125rem var(--space-2);
+  border: 2px solid var(--priority-unknown);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.priority-high {
+  border-color: var(--priority-high);
+  background: var(--priority-high);
+  color: #ffffff; /* 6.5:1 on #b91c1c */
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.priority-medium { border-color: var(--priority-medium); }
+.priority-low { border-color: var(--priority-low); }
+.priority-unknown { border-color: var(--priority-unknown); border-style: dashed; }
+
+@media (prefers-color-scheme: dark) {
+  .priority-high { color: #1f0a0a; } /* dark text on light red */
+}
+
+/* ---------- Messages (loading / empty / error) ---------- */
+
+.dashboard-message {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--accent);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+}
+
+.dashboard-message:empty {
+  display: none;
+}
+
+.dashboard-message--error {
+  background: var(--blocked-bg);
+  border-color: var(--priority-high);
+  color: var(--blocked-fg);
+  font-weight: 600;
+}
+
+/* ---------- Motion & forced colors ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .project-card:hover,
+  .project-card:focus-within {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .status-badge,
+  .priority,
+  .project-card {
+    border: 1px solid CanvasText;
+  }
+}

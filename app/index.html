@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="dashboard">
+    <header class="dashboard-header">
+      <h1>Project Pulse</h1>
+      <p>See which projects are active, who owns them, and where they stand.</p>
+    </header>
+    <main>
+      <ul class="dashboard-summary" aria-label="Project summary" hidden></ul>
+      <p class="dashboard-message" role="status" aria-live="polite">Loading projects…</p>
+      <ul class="project-grid" aria-label="Projects"></ul>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var STATUSES = ['On Track', 'At Risk', 'Blocked', 'Completed'];
+      var PRIORITIES = ['High', 'Medium', 'Low'];
+      var NOT_PROVIDED = 'Not provided';
+
+      var messageEl = document.querySelector('.dashboard-message');
+      var gridEl = document.querySelector('.project-grid');
+      var summaryEl = document.querySelector('.dashboard-summary');
+
+      function showMessage(text, isError) {
+        messageEl.textContent = text;
+        messageEl.classList.toggle('dashboard-message--error', Boolean(isError));
+      }
+
+      function clearMessage() {
+        messageEl.textContent = '';
+        messageEl.classList.remove('dashboard-message--error');
+      }
+
+      function cleanText(value) {
+        return typeof value === 'string' && value.trim() !== '' ? value.trim() : '';
+      }
+
+      function slugify(value) {
+        return value.toLowerCase().replace(/\s+/g, '-');
+      }
+
+      // Returns "<prefix>-<slug>" for allowed values, otherwise "<prefix>-unknown".
+      function modifierClass(prefix, value, allowed) {
+        if (value && allowed.indexOf(value) !== -1) {
+          return prefix + '-' + slugify(value);
+        }
+        return prefix + '-unknown';
+      }
+
+      function addElement(parent, tag, className, text) {
+        var el = document.createElement(tag);
+        if (className) { el.className = className; }
+        el.textContent = text;
+        parent.appendChild(el);
+        return el;
+      }
+
+      function buildCard(project) {
+        var name = cleanText(project && project.name) || NOT_PROVIDED;
+        var owner = cleanText(project && project.owner) || NOT_PROVIDED;
+        var status = cleanText(project && project.status);
+        var priority = cleanText(project && project.priority);
+        var recentActivity = cleanText(project && project.recentActivity) || NOT_PROVIDED;
+        var summary = cleanText(project && project.summary);
+
+        var priorityClass = modifierClass('priority', priority, PRIORITIES);
+        var statusClass = modifierClass('status', status, STATUSES);
+
+        var item = document.createElement('li');
+        var card = document.createElement('article');
+        card.className = 'project-card ' + priorityClass;
+
+        addElement(card, 'h2', 'project-name', name);
+        addElement(card, 'span', 'status-badge ' + statusClass, status || NOT_PROVIDED);
+        addElement(card, 'p', 'project-owner', 'Owner: ' + owner);
+        addElement(card, 'span', 'priority ' + priorityClass,
+          priority ? priority + ' priority' : 'Priority: ' + NOT_PROVIDED);
+        addElement(card, 'p', 'project-activity', 'Recent activity: ' + recentActivity);
+        if (summary) {
+          addElement(card, 'p', 'project-summary', summary);
+        }
+
+        item.appendChild(card);
+        return item;
+      }
+
+      function renderSummary(projects) {
+        var counts = {};
+        projects.forEach(function (project) {
+          var status = cleanText(project && project.status) || NOT_PROVIDED;
+          counts[status] = (counts[status] || 0) + 1;
+        });
+
+        summaryEl.textContent = '';
+        function addCount(count, label) {
+          var li = document.createElement('li');
+          li.className = 'summary-item';
+          var strong = document.createElement('strong');
+          strong.textContent = String(count);
+          li.appendChild(strong);
+          li.appendChild(document.createTextNode(' ' + label));
+          summaryEl.appendChild(li);
+        }
+
+        addCount(projects.length, projects.length === 1 ? 'project' : 'projects');
+        STATUSES.forEach(function (status) {
+          if (counts[status]) { addCount(counts[status], status); }
+        });
+        summaryEl.hidden = false;
+      }
+
+      function showError(message, details) {
+        gridEl.textContent = '';
+        summaryEl.textContent = '';
+        summaryEl.hidden = true;
+        showMessage(message, true);
+        if (details) { console.error('Project Pulse:', details); }
+      }
+
+      function render(data) {
+        if (!data || !Array.isArray(data.projects)) {
+          showError('The project data is not in the expected format.',
+            'Expected an object with a "projects" array.');
+          return;
+        }
+        if (data.projects.length === 0) {
+          gridEl.textContent = '';
+          summaryEl.hidden = true;
+          showMessage('No active projects yet.', false);
+          return;
+        }
+
+        gridEl.textContent = '';
+        data.projects.forEach(function (project) {
+          gridEl.appendChild(buildCard(project));
+        });
+        renderSummary(data.projects);
+        clearMessage();
+      }
+
+      if (window.location.protocol === 'file:') {
+        showError('This page cannot load its data when opened as a file. ' +
+          'Start the "Run Project Pulse Dashboard" launch configuration instead.',
+          'fetch is blocked for file:// pages.');
+        return;
+      }
+
+      fetch('project-data.json')
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error('HTTP ' + response.status + ' ' + response.statusText);
+          }
+          return response.json();
+        })
+        .then(render)
+        .catch(function (error) {
+          showError('Sorry, the projects could not be loaded. Please try again.', error);
+        });
+    }());
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "projects": [
+    {
+      "name": "Octo Docs Portal",
+      "owner": "Mona Lisa",
+      "status": "On Track",
+      "recentActivity": "Published the new contributor onboarding guide yesterday.",
+      "priority": "Medium",
+      "summary": "A single home for contributor guides, tutorials, and FAQs."
+    },
+    {
+      "name": "Community Events Calendar",
+      "owner": "Hubot Jones",
+      "status": "At Risk",
+      "recentActivity": "Calendar sync with the events API is behind schedule.",
+      "priority": "High",
+      "summary": "Shows upcoming meetups and office hours in one place."
+    },
+    {
+      "name": "Accessibility Audit and Remediation Program for All Public-Facing Contributor Tools and Documentation Sites",
+      "owner": "Ada Patel",
+      "status": "Blocked",
+      "recentActivity": "Waiting on design sign-off for the updated color palette before any of the 14 flagged contrast issues across the docs, dashboard, and onboarding templates can be fixed and re-tested with screen readers.",
+      "priority": "High",
+      "summary": "Fixes contrast, focus, and screen reader issues across tools."
+    },
+    {
+      "name": "Release Notes Generator",
+      "owner": "Linus Okoye",
+      "status": "Completed",
+      "recentActivity": "Shipped v1.0 and archived the planning board.",
+      "priority": "Low",
+      "summary": "Turns merged pull requests into readable release notes."
+    },
+    {
+      "name": "Issue Triage Bot",
+      "owner": "Priya Nair",
+      "status": "On Track",
+      "recentActivity": "Added label suggestions for new issues.",
+      "priority": "Low"
+    }
+  ]
+}
